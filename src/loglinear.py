@@ -299,10 +299,6 @@ def extract_coefficients(model_info: dict, season, model_label: str | None = Non
     return pd.DataFrame(rows)
 
 
-# Короткие подписи для показа в ноутбуке. Колонки, одинаковые для всех моделей
-# одного сезона (obs, n_cells, converged), в таблицу не попадают: obs печатается
-# один раз в сводке по сезону, n_cells — в диагностике перебора, а converged
-# всегда True, потому что модели без сходимости отфильтрованы раньше.
 _DISPLAY_COLUMNS = {
     "model": "модель",
     "bic": "BIC",
@@ -325,12 +321,8 @@ def format_model_table(table: pd.DataFrame, strip_prefix: bool = True) -> pd.Dat
     out["coverage"] = (out["obs"] / out["est"] * 100).where(out["est"] > 0)
 
     if strip_prefix:
-        # "main + " есть у всех моделей и не несёт информации. Модель без
-        # взаимодействий называется просто "main" и не затрагивается.
         out["model"] = out["model"].str.replace(r"^main \+ ", "", regex=True)
 
-    # Округляем по исходным именам колонок (round_for_display смотрит на имена),
-    # только потом переименовываем в русские подписи.
     keep = [c for c in _DISPLAY_COLUMNS if c in out.columns]
     out = formatting.round_for_display(out[keep])
     return out.rename(columns=_DISPLAY_COLUMNS)

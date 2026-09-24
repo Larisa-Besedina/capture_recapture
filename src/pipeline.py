@@ -19,7 +19,7 @@ def run_loglinear(df: pd.DataFrame, source_vars=None, covariate_vars=None,
     """
     Полный лог-линейный анализ по всем сезонам.
 
-    Возвращает словарь с тремя таблицами:
+    Возвращает словарь с таблицами:
       "estimates"    — длинная таблица оценок по стратам/полу/total;
       "models"       — по одной строке на выбранную модель (диагностика);
       "coefficients" — коэффициенты выбранных моделей;
@@ -45,9 +45,6 @@ def run_loglinear(df: pd.DataFrame, source_vars=None, covariate_vars=None,
 
         top_sat, top_nonsat = loglinear.select_best(table)
 
-        # Таблицы моделей не печатаем: они шире ячейки ноутбука, и текстовый
-        # вывод переносится по строкам. Складываем и возвращаем, чтобы ноутбук
-        # показал их через display().
         for subset, kind in ((top_sat, "насыщенные"),
                              (top_nonsat, "ненасыщенные")):
             if subset.empty:
@@ -71,8 +68,6 @@ def run_loglinear(df: pd.DataFrame, source_vars=None, covariate_vars=None,
                 loglinear.extract_coefficients(best, season, best["model"])
             )
 
-            # Свой генератор на каждую пару (сезон, метод), чтобы результат
-            # не зависел от порядка вызовов.
             rng = np.random.default_rng()
             ci = bootstrap_loglinear(best, source_vars, covariate_vars,
                                      n_boot=n_boot, rng=rng)
@@ -131,8 +126,6 @@ def combine_estimates(loglin_estimates: pd.DataFrame,
     """Единая длинная таблица всех методов."""
     cols = ["year_season", "strata", "sex", "age", "obs", "unobs", "est",
             "ci_lower", "ci_upper", "method"]
-    # Диагностика бутстрепа: доля вырожденных ресемплов у Чао/Зельтермана,
-    # доля успешных итераций у лог-линейных моделей
     extra = ["degenerate_share", "n_boot_used"]
     left = loglin_estimates.reindex(columns=cols + extra)
     right = cz_estimates.reindex(columns=cols + extra)

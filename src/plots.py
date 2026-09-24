@@ -44,8 +44,6 @@ PALETTE = {
     "unobs_fill": "#f4a582",     # заливка скрытой части
 }
 
-# Размеры подобраны под печатное разрешение (dpi берётся из config).
-# Меняйте здесь — значения применяются ко всем рисункам сразу.
 STYLE = {
     "font_title": 20,
     "font_label": 16,
@@ -235,7 +233,6 @@ def plot_estimates_by_strata(df_final: pd.DataFrame,
             for k in range(len(x)):
                 key = repl[k] if repl[k] in marker_style else None
                 color, marker = marker_style[key]
-                # треугольники замены крупнее красного квадрата Чао
                 msize = STYLE["marker"] if key is None else STYLE["marker_replace"]
                 ax.errorbar(x[k], est[k],
                             yerr=[[max(est[k] - lo[k], 0)], [max(hi[k] - est[k], 0)]],
@@ -245,14 +242,11 @@ def plot_estimates_by_strata(df_final: pd.DataFrame,
                             markeredgewidth=2, markeredgecolor="white", zorder=5)
 
             ax.set_xticks(x)
-            # Подписи сезонов горизонтально; мелкий шрифт, чтобы семь дат
-            # уместились без наклона.
             ax.set_xticklabels(sub["year_season"], rotation=0, ha="center",
                                fontsize=STYLE["font_tick_x"])
             ax.set_title(f"{sex}, {age}\n", fontsize=STYLE["font_title"],
                          fontweight="bold")
             ax.grid(True, alpha=0.3, linestyle="--")
-            # Подписи оси Y на всех панелях, название — только в первом столбце
             ax.tick_params(axis="y", labelsize=STYLE["font_tick"])
             if j == 0:
                 ax.set_ylabel("Численность\n", fontsize=STYLE["font_label"])
@@ -301,7 +295,5 @@ def plot_estimates_by_strata(df_final: pd.DataFrame,
                fontsize=STYLE["font_legend_big"], frameon=True,
                bbox_to_anchor=(0.5, -0.04))
 
-    # Фигура крупная (30x15"), при 300 dpi png вышел бы избыточно тяжёлым;
-    # 200 dpi даёт достаточное для печати качество и вчетверо меньший файл.
     save(fig, filename, dpi=200)
     return fig
